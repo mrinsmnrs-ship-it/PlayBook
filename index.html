@@ -373,7 +373,7 @@ function gate(ty,mt,T){const C=candles(mt),R={G:T.i};
     const arw=(x,y1,y2,col)=>`<line x1="${x}" x2="${x}" y1="${y1}" y2="${y2+4}" stroke="${col}" stroke-width="1.3"/><polygon points="${x},${y2} ${x-4},${y2+7} ${x+4},${y2+7}" fill="${col}"/>`;
     const arwD=(x,y1,y2,col)=>`<line x1="${x}" x2="${x}" y1="${y1}" y2="${y2-4}" stroke="${col}" stroke-width="1.3"/><polygon points="${x},${y2} ${x-4},${y2-7} ${x+4},${y2-7}" fill="${col}"/>`;
     for(let pi=0;pi<np;pi++){const f=pi?(v=>v-.5):(v=>v),Hh=HS[pi],ck=cxP(pi,LK),xe=c1x+(pi+1)*pw-4,L=Hh[HL-1][3],x3=cxP(pi,HL-1),eL=hm==='c2a',PK='#c2185b',
-        aStr=hm==='ss'?smtOn!==flip:!flip,
+        aStr=hm==='ss'?(Math.max(...fL)>.002)!==flip:!flip,
         ttl=c2?'C2 Closure · '+(eL?'ERL → IRL':'IRL → ERL'):'Asset '+(pi?'B':'A')+' · '+((pi?!aStr:aStr)?'strong':'weak');
       const s0=s;let fk='';if(pi)s+=tx(c1x+pi*pw+5,57,ttl,null,INK,8,1);else{fk+=tx(c1x+5,57,ttl,null,INK,8,1);}
       const t0=s.slice(s0.length);s='';
