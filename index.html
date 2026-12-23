@@ -39,12 +39,13 @@ textarea{height:96px;padding:8px 10px;resize:vertical;margin-top:8px}
 
 /* kontrol: pilihan tersegmen */
 #pgS{border:0;border-radius:24px;padding:12px}
-#pgS #qH{font:500 12px/1.4 Roboto,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--mut);text-align:center;margin:2px 0 10px}
+#pgS #qH{font-size:17px;font-weight:700;line-height:1.65;color:var(--ink);margin:6px 4px 2px}
+#pgS .qk{font-size:11px;line-height:1.65;color:var(--mut);margin:0 4px 14px}
 #pgS #qC1{display:block;margin:0 0 12px}
 #pgS .sg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;background:#eeeef1;border-radius:16px}
 #pgS .sg button,#pgS .sg .cp{display:flex;align-items:center;justify-content:center;gap:6px;height:40px;min-width:0;padding:0 4px;border-radius:12px;background:transparent;color:#5f5f66;font:500 13px/1.15 Roboto,system-ui,sans-serif;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}
-#pgS .setup button,#pgS .setup .cp{height:48px;flex-direction:column;gap:2px}
-#pgS .setup small{font-size:10px;opacity:.65}
+#pgS .setup button,#pgS .setup .cp{height:40px;flex-direction:column;gap:1px}
+#pgS .setup small{font-size:8px;line-height:1;opacity:.65}
 #pgS .sg{position:relative;gap:0;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 #pgS .sg button:active{transform:scale(.96)}
 #pgS .th{position:absolute;inset:4px;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--ink);pointer-events:none}
@@ -75,18 +76,24 @@ html,body{touch-action:pan-x pan-y}
 ::selection{background:transparent}
 .foot{text-align:center;font-size:8px;color:var(--mut);opacity:.7;margin:24px 0 0;padding-bottom:4px}
 #qsv{display:block;will-change:transform,filter}
-/* pill profil: membuka dan menutup otomatis, tanpa klik */
-.vp-row{display:flex;justify-content:flex-end;max-width:430px;margin:0 auto 10px;padding:4px}
-.vp{display:flex;align-items:center;height:28px;padding:3px;background:#1c1c1e;border-radius:14px!important;pointer-events:none;animation:vpHalo 1.1s ease-in-out infinite}
-.vp i{width:22px;height:22px;flex:none;background:#0000c0;border-radius:11px!important}
-.vp h1{font-size:12px;font-weight:600;color:#fafafa;white-space:nowrap;overflow:hidden;max-width:0;opacity:0;animation:vpOpen 6s cubic-bezier(.3,1.25,.5,1) infinite}
-@keyframes vpOpen{0%,10%{max-width:0;opacity:0;padding:0}16%,82%{max-width:110px;opacity:1;padding:0 8px 0 7px}88%,100%{max-width:0;opacity:0;padding:0}}
-@keyframes vpHalo{0%,100%{box-shadow:0 0 0 0 #1c1c1e33}35%{box-shadow:0 0 0 4px #1c1c1e1f}60%{box-shadow:0 0 0 1px #1c1c1e26}80%{box-shadow:0 0 0 3px #1c1c1e14}}
-@media (prefers-reduced-motion:reduce){.vp,.vp h1{animation:none}.vp h1{max-width:110px;opacity:1;padding:0 8px 0 7px}}
+/* pill profil mengambang, efek buka ala VoicePill */
+.vp-row{height:0}
+#vp{--o:200ms;--e:cubic-bezier(.23,1,.32,1);position:fixed;z-index:50;top:calc(12px + env(safe-area-inset-top,0px));right:max(16px,calc(50% - 215px));display:grid;place-items:center;width:28px;height:28px;padding:0;background:transparent;color:#fafafa;outline:none;transition:transform 160ms var(--e)}
+#vp:hover{background:transparent}
+#vp::before{content:'';position:absolute;inset:-8px}
+#vp[data-pressed]{transform:scale(.95)}
+#vp *{pointer-events:none}
+#vp .cap{position:absolute;top:0;bottom:0;right:0;width:100%;background:#1c1c1e;border-radius:14px!important;box-shadow:0 1px 2px #0002,0 6px 16px -6px #0006;transition:width var(--o) var(--e)}
+#vp.on .cap{width:calc(100% + 86px)}
+#vp .nm{position:absolute;right:100%;font:600 12px/1 Inter,sans-serif;white-space:nowrap;opacity:0;filter:blur(2px);transition:opacity .2s,filter .2s}
+#vp.on .nm{opacity:1;filter:none}
+#vp .av{position:relative;width:22px;height:22px;background:#0000c0;border-radius:50%!important}
+#vp:focus-visible .cap{outline:1px solid #888;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){#vp,#vp *{transition-property:opacity!important;filter:none!important}}
 </style>
 </head>
 <body>
-<div class="vp-row"><div class="vp"><i></i><h1>QuadStrategy</h1></div></div>
+<div class="vp-row"><button type="button" id="vp" aria-label="QuadStrategy" aria-expanded="false"><span class="cap"></span><span class="nm">QuadStrategy</span><i class="av"></i></button></div>
 <div class="wrap"></div>
 <div class="wrap pb">
 <style>
@@ -157,7 +164,7 @@ html,body{touch-action:pan-x pan-y}
 <p>ERL dan IRL adalah level referensi pada grafik, bukan data order yang teramati.</p>
 </section>
 </div>
-<div class="foot">&copy; <span id="yr">2026</span> QuadStrategy. All rights reserved.</div>
+<div class="foot">&copy; <span id="yr">2026</span> SSSS. All rights reserved.</div>
 <script>document.getElementById('yr').textContent=new Date().getFullYear()</script>
 <script>
 // suara: disintesis langsung (Web Audio), tanpa file
@@ -220,7 +227,7 @@ function frame(f){const p=prev;prev=f;if(!p||!f.on)return;
   for(const[k,n]of[['g1','garis'],['g2','garis'],['smt','smt'],['c2c','smt'],['erl','level'],['irl','level'],['ts','ts'],['cisd','cisd'],['entry','entry'],['be','be'],['tp','tp'],['sl','sl'],['m1','wus'],['m2','wus'],['m3','wusBalik'],['m5','wusBalik'],['m6','wusBalik']])
     if(f[k]&&!p[k]){if(ARAH[k]&&!(f.be&&!p.be))motion();setTimeout(play,k==='entry'?180:0,n)}}
 // bunyi baru aktif setelah ada sentuhan (aturan browser)
-for(const e of['pointerdown','keydown','touchend','click'])addEventListener(e,init,{passive:true,capture:true});
+for(const e of['pointerdown','pointerup','pointercancel','touchstart','touchend','touchcancel','mousedown','keydown','click','contextmenu','wheel','scroll'])addEventListener(e,init,{passive:true,capture:true});
 function mount(){const box=document.querySelector('#pgS .chart');if(!box)return;
   document.getElementById('pgS').addEventListener('click',e=>{if(e.target.closest('[data-q]')){init();play('click');play('wusKecil')}},true);
   init();
@@ -231,7 +238,7 @@ return{frame,mount}})();
 const $=s=>document.querySelector(s),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const INK='#1a1a1a',MONO='ui-monospace,Menlo,Consolas,monospace';
 ;(()=>{
-  document.querySelector('.wrap').insertAdjacentHTML('beforeend',`<section class="card" id="pgS"><h2 id="qH" style="margin-top:0">Entry Framework</h2><div class="row" id="qC1"></div><div class="chart" style="touch-action:pan-y"><svg id="qsv" style="touch-action:pan-y"></svg></div><div class="ro" id="qTx" hidden style="min-height:64px"></div></section>`);
+  document.querySelector('.wrap').insertAdjacentHTML('beforeend',`<section class="card" id="pgS"><h3 id="qH">Entry Framework</h3><div class="qk">Alur pembacaan setup dari HTF 4h sampai entry di LTF</div><div class="row" id="qC1"></div><div class="chart" style="touch-action:pan-y"><svg id="qsv" style="touch-action:pan-y"></svg></div><div class="ro" id="qTx" hidden style="min-height:64px"></div></section>`);
   const N=4800,MIN=240,SPM=20,SEED=231,DUR=34000;
   function rnd(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
   const WPM=[[0,87],[10,85.6],[22,83],[28,83.9],[34,84.6],[60,86.3],[90,88],[118,89.5],[120,88.7],[124,87],[126,87.6],[129,85.4],[131,86],[134,83.6],[137,85.2],[139,84.4],[146,90.5],[150,89.4],[156,92.8],[161,91.6],[168,96.5],[173,95],[180,100.5],[186,99],[192,102.8],[197,100.8],[205,106],[210,105],[216,111.5],[221,109.8],[227,115],[231,113.6],[236,118.5],[240,116.5]];
@@ -394,7 +401,7 @@ function gate(ty,mt,T){const C=candles(mt),R={G:T.i};
           if(kb(0)!==kb(1)){const bi=kb(0)?0:1,pk=k=>Math.min(1,Math.max(0,(st.hp*HD.HT-HD.C[k])/HD.T[k])),rb=hcr(HS[bi][HL-1],pk(HL-1)),dd=rb?HS[bi][HL-2][3]-rb[0]:0,r0=hcr(Hh[HL-1],pk(HL-1)),fr=smz(Math.min(1,Math.max(0,dd/(pi===bi?.25:.6))));
             if(r0&&fr>.002){const xa=cxP(pi,HL-2),ya=Y1(Hh[HL-2][3]);st.xL1=true;s+=sline(xa,ya,xa+(x3-xa)*fr,ya+(Y1(r0[0])-ya)*fr,'#e0407f','SMT')}}}}
       if(ui>0){const [lo,hi]=rngA(0,Math.max(ui,.5));if(pi)s+=cn(Y1,ck,bwP,f(PA[0]),f(cur),f(lo),f(hi));else fk+=cn(Y1,hx,hw,f(PA[0]),f(cur),f(lo),f(hi));
-        if(!c2&&fL[pi]>.002){const fr=fL[pi],y0=Y1(L);st.xL2=true;s+=sline(x3,y0,x3+(ck-x3)*fr,y0+(Y1(f(lo))-y0)*fr,hm==='ss'?'#7c3aed':'#e0407f',hm==='ss'?'SS':'SMT')}}
+        if(!c2&&fL[pi]>.002){const fr=fL[pi],y0=Y1(L);st.xL2=true;s+=sline(x3,y0,x3+(ck-x3)*fr,y0+(Y1(f(lo))-y0)*fr,'#e0407f',hm==='ss'?'SS':'SMT')}}
       s=s0+old(t0+s)+fk}
     if(ui>0){const o=PA[0],[lo,hi]=rngA(0,Math.max(ui,.5));
       s+=A('ohlc',dot(hx-hw/2,Y1(o),INK)+tx(hx-hw/2-8,Y1(o)+4,'O','end',INK)+dot(hx,Y1(eb?lo:hi),INK)+tx(hx,Y1(eb?lo:hi)-8,'H','middle',INK)+dot(hx,Y1(eb?hi:lo),INK)+tx(hx,Y1(eb?hi:lo)+12,'L','middle',INK)+dot(hx+hw/2,Y1(cur),INK)+tx(hx+hw/2+8,Y1(cur)+4,'C','start',INK))}
@@ -404,7 +411,7 @@ function gate(ty,mt,T){const C=candles(mt),R={G:T.i};
     {const G=EV.G,F=G.F,T2=G.T2,done=G.inv&&ui>=G.inv;
       const fo0=x2?1-smz((ui-T.i)/(N*.012)):1;if(F&&ui>=F.t&&fo0>0){const x=Math.max(c2x+3,cx2(F.k)-bw2/2),fo=fo0.toFixed(2),yA=Y1(F.lo),yB=Y1(F.hi);
         let hit=-1e9;if(x2)prevBars(st.mt).slice(prevBars(st.mt).length+F.k+3).forEach(c=>hit=Math.max(hit,c[1]));if(ui>0)hit=Math.max(hit,rngA(0,Math.max(ui,.5))[1]);
-        const col=!done&&hit>F.lo+.01?'#7c3aed':'#9a9a9a';st.xOb=col==='#7c3aed';
+        const col='#f97316';st.xOb=false;
         s+=A('fvg',`<rect x="${x}" y="${Math.min(yA,yB)}" width="${Math.max(0,c2x+c2w-x-4)}" height="${Math.abs(yA-yB)}" fill="${col}" opacity="${(.16*fo0).toFixed(3)}"/>`)+A('fvgt',tx(c2x+c2w-4,(yA+yB)/2+1.8,done?'iFVG (gugur)':'Obstacle','end',col,8,1).replace('<text ','<text opacity="'+fo+'" '))}
       if(G.T1&&fk2<1){s+=`<g opacity="${(1-fk2).toFixed(2)}">`;const y=Y1(G.T1.lvl),x=cx2(G.T1.j);s+=A('ts1',ln(cx2(G.T1.prev),x+bw2,y,'#f97316')+dot(x,y,'#f97316')+tx(x,Y1(G.T1.ex)+(eb?-6:12),'TS 1','middle','#f97316',9,1));s+='</g>'}
       const msg=st.ty==='inv'?(done?'Obstacle di-inverse → boleh CISD':F&&ui>=F.t?'Obstacle: tunggu inverse':''):st.ty==='x2'?(T2&&ui>=T2.i?'Obstacle patah → cari CISD':'Tunggu TS 2'):'';
@@ -586,6 +593,20 @@ root.addEventListener('click',e=>{if(skip){skip=false;e.stopPropagation();e.prev
 for(const t of['copy','cut','contextmenu','selectstart','dragstart','dblclick','gesturestart','gesturechange'])document.addEventListener(t,stop,{passive:false});
 addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['+','-','=','0','c','x','a'].includes(e.key.toLowerCase()))e.preventDefault()});
+})();
+</script>
+<script>
+// pill profil: tap untuk buka/tutup, tahan untuk buka sementara
+(()=>{const el=document.getElementById('vp');let t=0,was=false,id=null;
+const set=v=>{el.classList.toggle('on',v);el.setAttribute('aria-expanded',v)};
+// buka-tutup sendiri; sentuhan menunda jadwalnya
+let tm=0;const isOn=()=>el.classList.contains('on'),auto=d=>{clearTimeout(tm);tm=setTimeout(()=>{set(!isOn());auto(isOn()?3500:2500)},d)},later=()=>auto(isOn()?4000:2500);
+auto(800);
+el.addEventListener('pointerdown',e=>{if(e.button||id!==null)return;id=e.pointerId;t=performance.now();was=isOn();clearTimeout(tm);el.dataset.pressed='';set(true)});
+function up(e){if(e.pointerId!==id)return;id=null;el.removeAttribute('data-pressed');if(e.type!=='pointerup'||was||performance.now()-t>=300)set(false);later()}
+for(const n of['pointerup','pointercancel','pointerleave'])el.addEventListener(n,up);
+el.addEventListener('click',e=>{if(e.detail===0){set(!isOn());later()}});
+el.addEventListener('keydown',e=>{if(e.key==='Escape'){set(false);later()}});
 })();
 </script>
 </body>
