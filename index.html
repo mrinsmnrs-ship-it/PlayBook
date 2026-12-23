@@ -94,7 +94,9 @@ html,body{touch-action:pan-x pan-y}
 // suara: disintesis langsung (Web Audio), tanpa file
 window.SFX=(()=>{let ac,out,noise,prev=null,moved=0,lastY=null;const last={};
 function init(){if(ac){if(ac.state!=='running')ac.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();
-  const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;out=ac.createGain();out.gain.value=.7;out.connect(comp);comp.connect(ac.destination);
+  const comp=ac.createDynamicsCompressor();comp.threshold.value=-8;comp.knee.value=6;comp.ratio.value=12;comp.attack.value=.002;comp.release.value=.15;out=ac.createGain();out.gain.value=5;out.connect(comp);
+  // pembulat puncak: suara bisa keras tanpa melewati batas (tidak pecah kasar)
+  const clip=ac.createWaveShaper(),cv=new Float32Array(2048);for(let i=0;i<cv.length;i++){const x=i/1023.5-1;cv[i]=.97*Math.tanh(1.6*x)/Math.tanh(1.6)}clip.curve=cv;clip.oversample='2x';comp.connect(clip);clip.connect(ac.destination);
   noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;ac.resume()}
 const env=(t,vol,len)=>{const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+len);g.connect(out);return g};
 function tone(f,f2,len,vol,type,d=0){const t=ac.currentTime+d,o=ac.createOscillator();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2!==f)o.frequency.exponentialRampToValueAtTime(f2,t+len);o.connect(env(t,vol,len));o.start(t);o.stop(t+len+.02)}
@@ -114,7 +116,7 @@ const S={
   ts(){crisp(2600,.06,.5);tone(700,1400,.09,.22,'triangle');bell(1760,.08,.1)},
   cisd(){bell(1047,0,.18);bell(1568,.08,.18)},
   entry(){tone(260,90,.13,.55);crisp(3800,.035,.55);crisp(5600,.03,.35,.055)},
-  be(){whoosh(500,2600,.55,.32,-.2,.5);bell(1760,0,.12,.3);
+  be(){bell(1760,0,.12,.3);
     const d=1.12;tone(320,120,.1,.5,'sine',d);crisp(3400,.035,.6,d);crisp(5200,.03,.5,d+.07);bell(1568,d+.08,.24,.8);bell(2093,d+.19,.22,.9)},
   tp(){[1047,1319,1568,2093].forEach((f,i)=>bell(f,i*.075,.18,.7));for(let i=0;i<10;i++)crisp(6000+Math.random()*4000,.02,.18,.28+i*.035,0,3)},
   sl(){tone(330,150,.28,.35,'triangle');tone(247,110,.34,.25,'sine',.12)},
@@ -148,7 +150,7 @@ function frame(f){const p=prev;prev=f;if(!p||!f.on)return;
   if(f.fz&&!p.fz){play('zoomMasuk',.3);zoom(true)}
   if(f.rw){if(!p.rw)play('rewind',.3);return}
   if(p.rw)return;
-  for(const[k,n]of[['g1','garis'],['g2','garis'],['smt','smt'],['c2c','smt'],['erl','level'],['irl','level'],['ts','ts'],['cisd','cisd'],['entry','entry'],['be','be'],['tp','tp'],['sl','sl'],['m1','wus'],['m2','wus'],['m3','wusBalik'],['m4','wus'],['m5','wusBalik'],['m6','wusBalik'],['entry','wusKecil']])
+  for(const[k,n]of[['g1','garis'],['g2','garis'],['smt','smt'],['c2c','smt'],['erl','level'],['irl','level'],['ts','ts'],['cisd','cisd'],['entry','entry'],['be','be'],['tp','tp'],['sl','sl'],['m1','wus'],['m2','wus'],['m3','wusBalik'],['m5','wusBalik'],['m6','wusBalik']])
     if(f[k]&&!p[k]){if(ARAH[k]&&!(f.be&&!p.be))motion();setTimeout(play,k==='entry'?180:0,n)}}
 // bunyi baru aktif setelah ada sentuhan (aturan browser)
 for(const e of['pointerdown','keydown','touchend','click'])addEventListener(e,init,{passive:true,capture:true});
